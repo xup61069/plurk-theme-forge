@@ -1,9 +1,8 @@
 /* ==========================================================================
-   PLURK THEME: OBSIDIAN KINETIC PRO (終極黑曜石・無旋轉圓角流體完整版)
-   - 色調：黑曜石深黑底色 + 低飽和沉浸式灰階
-   - 結構：底部懸浮膠囊發噗框 + 右上角平滑滑動雙抽屜 (個人檔案 / Nixie 卡馬)
-   - 動態：全站移除旋轉與彈跳回彈，採用頂級減速平滑流體曲線 (0.16, 1, 0.3, 1)
-   - 細節：全站維持柔和圓角、全無邊框、工具列圖示低飽和度防刺眼
+   PLURK THEME: OBSIDIAN KINETIC (全域平滑漸進・頁面淡入旗艦版)
+   - 曲線體系：全站統一套用 cubic-bezier(0, .5, .3, 1) 極速啟動平滑緩降
+   - 載入動效：初次載入頁面全站透明度平滑淡入 (Initial Page Fade-In)
+   - 維持特色：無旋轉、無回彈、全柔和圓角、全無邊框、低飽和工具列
    ========================================================================== */
 
 /* ---------- 1. 外部發光字型宣告 ---------- */
@@ -18,7 +17,13 @@
        url("https://chiaki.uk/assets/AkiNixieNumber-karma.woff") format("woff");
 }
 
-/* ---------- 2. 平滑呼吸與光暈動畫定義 (零旋轉/零回彈) ---------- */
+/* ---------- 2. 核心動畫定義 (統一曲線) ---------- */
+/* 初始讀取頁面全域淡入 */
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes smoothIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -49,12 +54,17 @@
   50% { box-shadow: 0 18px 56px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255, 255, 255, 0.04); }
 }
 
-/* ---------- 3. 畫面底層佈景與精準排版 ---------- */
-html, body {
+/* ---------- 3. 畫面底層佈景與初始淡入 ---------- */
+html {
   background: #08090b !important;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Hiragino Sans", sans-serif !important;
   color: #e1e1e6 !important;
   overflow-x: hidden;
+}
+
+body {
+  background: transparent !important;
+  animation: pageFadeIn 0.8s cubic-bezier(0, .5, .3, 1) forwards;
 }
 
 ._lc_, ._lch_, div.bar-color, footer.clearfix, #footer,
@@ -69,7 +79,7 @@ div#timeline-holder, div.timeline-holder, div#bottom_line {
 ::-webkit-scrollbar-thumb { 
   background: rgba(255, 255, 255, 0.12); 
   border-radius: 10px !important; 
-  transition: background 0.25s ease; 
+  transition: background 0.25s cubic-bezier(0, .5, .3, 1); 
 }
 ::-webkit-scrollbar-thumb:hover { 
   background: rgba(255, 255, 255, 0.35); 
@@ -114,7 +124,7 @@ i.pif-replurk, i.pif-like, i.pif-message-new, i.pif-check, i.pif-cancel,
   color: #4a4a52 !important;
   font-size: 11px !important;
   font-weight: 500;
-  transition: color 0.25s ease;
+  transition: color 0.25s cubic-bezier(0, .5, .3, 1);
 }
 .day_start:hover {
   color: #ffffff !important;
@@ -134,7 +144,7 @@ i.pif-replurk, i.pif-like, i.pif-message-new, i.pif-check, i.pif-cancel,
   border-radius: 12px !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
   animation: floatHUD 4.5s ease-in-out infinite;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s cubic-bezier(0, .5, .3, 1);
   z-index: 850;
 }
 
@@ -164,14 +174,14 @@ i.pif-replurk, i.pif-like, i.pif-message-new, i.pif-check, i.pif-cancel,
   border-radius: 50% !important;
   color: #62626a !important;
   opacity: 0.5 !important;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: all 0.25s cubic-bezier(0, .5, .3, 1) !important;
 }
 
 .browse_button .cmp_arrow_left::before,
 .browse_button .cmp_arrow_right::before,
 .browse_button .cmp_back_to_today::before {
   color: #62626a !important;
-  transition: color 0.2s ease !important;
+  transition: color 0.2s cubic-bezier(0, .5, .3, 1) !important;
 }
 
 .browse_button .cmp_arrow_left:hover,
@@ -204,7 +214,7 @@ a#view_all_plurk {
   font-size: 12px !important;
   font-weight: 500 !important;
   border-radius: 8px !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: all 0.2s cubic-bezier(0, .5, .3, 1) !important;
 }
 
 #filter_tab a.off_tab:hover,
@@ -232,7 +242,7 @@ div#updater a:hover {
   font-weight: 800 !important;
   padding: 2px 7px !important;
   margin-left: 4px;
-  animation: radarWave 2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+  animation: radarWave 2s infinite cubic-bezier(0, .5, .3, 1);
 }
 
 /* ---------- 8. 浪上的噗 (柔和圓角卡片) ---------- */
@@ -242,7 +252,7 @@ div#updater a:hover {
   border-radius: 50% !important;
   border: 0 !important;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6) !important;
-  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: opacity 0.2s cubic-bezier(0, .5, .3, 1), transform 0.25s cubic-bezier(0, .5, .3, 1) !important;
 }
 
 .block_cnt .p_img img:hover {
@@ -258,10 +268,10 @@ div#updater a:hover {
   border-radius: 10px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
   padding: 8px 12px !important;
-  animation: smoothIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              background 0.2s ease;
+  animation: smoothIn 0.3s cubic-bezier(0, .5, .3, 1) backwards;
+  transition: transform 0.25s cubic-bezier(0, .5, .3, 1), 
+              box-shadow 0.25s cubic-bezier(0, .5, .3, 1), 
+              background 0.2s cubic-bezier(0, .5, .3, 1);
 }
 
 .block_cnt .plurk_cnt:hover {
@@ -288,7 +298,7 @@ a, a:link {
   color: #b0b0b8 !important; 
   border: 0 !important;
   text-decoration: none !important; 
-  transition: color 0.15s ease;
+  transition: color 0.15s cubic-bezier(0, .5, .3, 1);
 }
 a:hover { 
   color: #ffffff !important; 
@@ -302,7 +312,7 @@ a:hover {
   border: 0 !important;
   border-radius: 6px !important;
   padding: 2px 7px !important;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s cubic-bezier(0, .5, .3, 1), color 0.2s cubic-bezier(0, .5, .3, 1), transform 0.2s cubic-bezier(0, .5, .3, 1);
 }
 .text_holder a.ex_link:hover {
   background: #2d303d !important;
@@ -320,7 +330,7 @@ a:hover {
   border-radius: 8px !important;
   font-size: 11px !important;
   padding: 2px 7px !important;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s cubic-bezier(0, .5, .3, 1), color 0.2s cubic-bezier(0, .5, .3, 1);
 }
 .plurk_cnt:hover .response_count { 
   color: #ffffff !important; 
@@ -353,7 +363,7 @@ a:hover {
   box-shadow: none !important;
   padding-left: 6px !important;
   border-radius: 8px !important;
-  transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease !important;
+  transition: padding-left 0.25s cubic-bezier(0, .5, .3, 1), background 0.2s cubic-bezier(0, .5, .3, 1) !important;
 }
 .list .plurk_cnt:hover {
   background: rgba(255, 255, 255, 0.04) !important;
@@ -390,7 +400,7 @@ a:hover {
   padding: 8px 14px !important;
   box-sizing: border-box !important;
   animation: dockGlowPulse 6s ease-in-out infinite;
-  transition: background 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background 0.25s cubic-bezier(0, .5, .3, 1), transform 0.25s cubic-bezier(0, .5, .3, 1) !important;
   z-index: 900 !important;
 }
 
@@ -418,7 +428,7 @@ a:hover {
   background: rgba(0, 0, 0, 0.4) !important;
   padding: 3px 14px !important;
   margin-right: 10px !important;
-  transition: background 0.2s ease;
+  transition: background 0.2s cubic-bezier(0, .5, .3, 1);
 }
 .input_holder:focus-within {
   background: rgba(0, 0, 0, 0.6) !important;
@@ -451,9 +461,9 @@ textarea#input_small {
 .icons_holder [class*="pif-"],
 .icons_holder .item {
   filter: saturate(25%) opacity(0.6) !important;
-  transition: filter 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              opacity 0.25s ease, 
-              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: filter 0.25s cubic-bezier(0, .5, .3, 1), 
+              opacity 0.25s cubic-bezier(0, .5, .3, 1), 
+              transform 0.25s cubic-bezier(0, .5, .3, 1) !important;
 }
 
 .icons_holder a:hover,
@@ -470,7 +480,7 @@ textarea#input_small {
   color: #ededed !important;
   border-radius: 14px !important;
   padding: 3px 12px !important;
-  transition: background 0.2s ease;
+  transition: background 0.2s cubic-bezier(0, .5, .3, 1);
 }
 .m_qualifier:hover {
   background: rgba(255, 255, 255, 0.16) !important;
@@ -486,7 +496,7 @@ textarea#input_small {
   font-weight: 600 !important;
   padding: 5px 18px !important;
   cursor: pointer !important;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+  transition: background 0.2s cubic-bezier(0, .5, .3, 1), color 0.2s cubic-bezier(0, .5, .3, 1), transform 0.2s cubic-bezier(0, .5, .3, 1) !important;
 }
 
 .submit_img:hover {
@@ -513,10 +523,10 @@ textarea#input_small {
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
-  transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-radius 0.25s ease, 
-              background 0.25s ease,
-              transform 0.25s ease !important;
+  transition: max-height 0.35s cubic-bezier(0, .5, .3, 1), 
+              border-radius 0.25s cubic-bezier(0, .5, .3, 1), 
+              background 0.25s cubic-bezier(0, .5, .3, 1),
+              transform 0.25s cubic-bezier(0, .5, .3, 1) !important;
   z-index: 920 !important;
 }
 
@@ -544,7 +554,7 @@ textarea#input_small {
   border: 0 !important;
   overflow: hidden !important;
   z-index: 2 !important;
-  transition: transform 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0, .5, .3, 1);
 }
 #profile_pic:hover {
   transform: scale(1.06);
@@ -586,7 +596,7 @@ p#about_me a {
   color: rgba(240, 240, 245, 1) !important;
   border-bottom: 1px solid rgba(187, 187, 187, 0.2) !important;
   text-decoration: none !important;
-  transition: border-color 0.2s ease, color 0.2s ease !important;
+  transition: border-color 0.2s cubic-bezier(0, .5, .3, 1), color 0.2s cubic-bezier(0, .5, .3, 1) !important;
 }
 p#about_me a:hover {
   color: rgba(255, 255, 255, 1) !important;
@@ -610,10 +620,10 @@ p#about_me a:hover {
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
   transform: translate(490px, 0) !important;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
-              max-height 0.35s ease, 
-              border-radius 0.25s ease, 
-              background 0.25s ease !important;
+  transition: transform 0.35s cubic-bezier(0, .5, .3, 1), 
+              max-height 0.35s cubic-bezier(0, .5, .3, 1), 
+              border-radius 0.25s cubic-bezier(0, .5, .3, 1), 
+              background 0.25s cubic-bezier(0, .5, .3, 1) !important;
   z-index: 910 !important;
 }
 
@@ -652,7 +662,7 @@ p#about_me a:hover {
   border: 0 !important;
   width: 20px !important;
   height: 20px !important;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s cubic-bezier(0, .5, .3, 1), transform 0.2s cubic-bezier(0, .5, .3, 1);
 }
 .user_link img:hover {
   opacity: 1;
@@ -666,7 +676,7 @@ a.friend_man {
   color: #b4b4bc !important;
   font-size: 11px !important;
   padding: 3px 10px !important;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+  transition: background 0.2s cubic-bezier(0, .5, .3, 1), color 0.2s cubic-bezier(0, .5, .3, 1), transform 0.2s cubic-bezier(0, .5, .3, 1) !important;
 }
 a.friend_man:hover {
   background: #ffffff !important;
