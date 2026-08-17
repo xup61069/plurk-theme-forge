@@ -1,0 +1,675 @@
+/* ==========================================================================
+   PLURK THEME: OBSIDIAN KINETIC PRO (終極黑曜石・無旋轉圓角流體完整版)
+   - 色調：黑曜石深黑底色 + 低飽和沉浸式灰階
+   - 結構：底部懸浮膠囊發噗框 + 右上角平滑滑動雙抽屜 (個人檔案 / Nixie 卡馬)
+   - 動態：全站移除旋轉與彈跳回彈，採用頂級減速平滑流體曲線 (0.16, 1, 0.3, 1)
+   - 細節：全站維持柔和圓角、全無邊框、工具列圖示低飽和度防刺眼
+   ========================================================================== */
+
+/* ---------- 1. 外部發光字型宣告 ---------- */
+@font-face {
+  font-family: nixie;
+  src: url("https://chiaki.uk/assets/AkiNixieNumber-Regular.woff2") format("woff2"),
+       url("https://chiaki.uk/assets/AkiNixieNumber-Regular.woff") format("woff");
+}
+@font-face {
+  font-family: nixie2;
+  src: url("https://chiaki.uk/assets/AkiNixieNumber-karma.woff2") format("woff2"),
+       url("https://chiaki.uk/assets/AkiNixieNumber-karma.woff") format("woff");
+}
+
+/* ---------- 2. 平滑呼吸與光暈動畫定義 (零旋轉/零回彈) ---------- */
+@keyframes smoothIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatHUD {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes radarWave {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+@keyframes nixieGlow {
+  0%, 100% {
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 0 0 20px rgba(200, 200, 240, 0.4);
+  }
+  50% {
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 0 30px rgba(220, 220, 255, 0.65);
+  }
+}
+
+@keyframes dockGlowPulse {
+  0%, 100% { box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85); }
+  50% { box-shadow: 0 18px 56px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255, 255, 255, 0.04); }
+}
+
+/* ---------- 3. 畫面底層佈景與精準排版 ---------- */
+html, body {
+  background: #08090b !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Hiragino Sans", sans-serif !important;
+  color: #e1e1e6 !important;
+  overflow-x: hidden;
+}
+
+._lc_, ._lch_, div.bar-color, footer.clearfix, #footer,
+div#timeline-holder, div.timeline-holder, div#bottom_line {
+  background: none !important;
+  border: 0 !important;
+}
+
+/* 圓角極簡無痕捲軸 */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { 
+  background: rgba(255, 255, 255, 0.12); 
+  border-radius: 10px !important; 
+  transition: background 0.25s ease; 
+}
+::-webkit-scrollbar-thumb:hover { 
+  background: rgba(255, 255, 255, 0.35); 
+}
+
+::selection { background: #ffffff !important; color: #08090b !important; }
+::-moz-selection { background: #ffffff !important; color: #08090b !important; }
+
+/* ---------- 4. 徹底掃除雜訊與生物 ---------- */
+#dynamic_logo, #logo img, img#creature, #div_loading,
+div#empty_timeline_fg img, div#empty_timeline_bg img,
+#dash-award, .snowflake, #karma_arrow, .link_arrow, .cmp_points-arrow,
+#plurk_ads, div.adsense, #cbox_ads, #sliderAds, div#resp_banner_ads,
+i.pif-messages, i.pif-message-my, i.pif-message-private, i.pif-message,
+i.pif-replurk, i.pif-like, i.pif-message-new, i.pif-check, i.pif-cancel,
+#footer .copyright, #m_or_f, .char_updater, .dash-stats-karma .help {
+  display: none !important;
+  transform: scale(0);
+}
+
+/* ---------- 5. 時間軸與懸浮 HUD 時鐘 ---------- */
+#timeline_holder {
+  height: calc(100vh - 145px) !important;
+  background: none !important;
+}
+
+#timeline_cnt, .block_cnt { overflow-y: visible !important; }
+.div_inner { height: auto !important; position: absolute; top: 0; bottom: 0; }
+
+.bottom_start {
+  top: 0 !important;
+  height: 1px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 0 !important;
+}
+
+.day_start {
+  top: 2px !important;
+  height: 1px !important;
+  background: none !important;
+  border: 0 !important;
+  color: #4a4a52 !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  transition: color 0.25s ease;
+}
+.day_start:hover {
+  color: #ffffff !important;
+}
+
+/* 圓角懸浮毛玻璃 HUD 時鐘 */
+#time_show {
+  top: auto !important;
+  right: 25px !important;
+  bottom: 100px !important;
+  left: auto !important;
+  padding: 8px 18px !important;
+  background: rgba(18, 20, 26, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  animation: floatHUD 4.5s ease-in-out infinite;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 850;
+}
+
+#time_show:hover {
+  background: rgba(28, 30, 40, 0.95) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+}
+
+#time_show span {
+  color: #ffffff !important;
+  font-size: 1.5em !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- 6. 導航圓形按鈕 ---------- */
+.browse_button { z-index: 800; }
+
+.browse_button .cmp_arrow_left,
+.browse_button .cmp_arrow_right,
+.browse_button .cmp_back_to_today {
+  background: rgba(18, 20, 26, 0.6) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 0 !important;
+  border-radius: 50% !important;
+  color: #62626a !important;
+  opacity: 0.5 !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.browse_button .cmp_arrow_left::before,
+.browse_button .cmp_arrow_right::before,
+.browse_button .cmp_back_to_today::before {
+  color: #62626a !important;
+  transition: color 0.2s ease !important;
+}
+
+.browse_button .cmp_arrow_left:hover,
+.browse_button .cmp_arrow_right:hover,
+.browse_button .cmp_back_to_today:hover {
+  background: #252833 !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7) !important;
+}
+
+.browse_button .cmp_arrow_left:hover::before,
+.browse_button .cmp_arrow_right:hover::before,
+.browse_button .cmp_back_to_today:hover::before {
+  color: #ffffff !important;
+}
+
+/* ---------- 7. 頂部選單列 ---------- */
+#filter_tab a.off_tab,
+#filter_tab a.filter_selected,
+div#updater a,
+a#noti_re_text,
+a#mark_all_link,
+a#view_all_plurk {
+  background: transparent !important;
+  color: #6a6a74 !important;
+  border: 0 !important;
+  padding: 5px 12px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#filter_tab a.off_tab:hover,
+div#updater a:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+
+#filter_tab a.filter_selected {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+}
+
+.unread_generic {
+  background: #ffffff !important;
+  border: 0 !important;
+  color: #08090b !important;
+  border-radius: 10px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  padding: 2px 7px !important;
+  margin-left: 4px;
+  animation: radarWave 2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- 8. 浪上的噗 (柔和圓角卡片) ---------- */
+.plurk_cnt, #form_holder { box-shadow: none !important; }
+
+.block_cnt .p_img img {
+  border-radius: 50% !important;
+  border: 0 !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6) !important;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.block_cnt .p_img img:hover {
+  opacity: 0.9;
+  transform: scale(1.08);
+}
+
+.block_cnt .plurk_cnt {
+  background: rgba(18, 20, 25, 0.85) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+  padding: 8px 12px !important;
+  animation: smoothIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+              background 0.2s ease;
+}
+
+.block_cnt .plurk_cnt:hover {
+  background: rgba(26, 28, 36, 0.98) !important;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8) !important;
+}
+
+.block_cnt .link_extend .plurk_cnt {
+  background: #181920 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9) !important;
+  transform: none !important;
+}
+
+.text_holder, .td_cnt, .plurk_content {
+  color: #d6d6dc !important;
+  line-height: 1.55 !important;
+  font-size: 13px !important;
+}
+
+a, a:link { 
+  color: #b0b0b8 !important; 
+  border: 0 !important;
+  text-decoration: none !important; 
+  transition: color 0.15s ease;
+}
+a:hover { 
+  color: #ffffff !important; 
+  text-decoration: underline !important; 
+}
+.td_qual a { color: #ffffff !important; font-weight: 600 !important; }
+
+.text_holder a.ex_link {
+  color: #d8d8de !important;
+  background: #1e2028 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.text_holder a.ex_link:hover {
+  background: #2d303d !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+
+/* 回應數氣泡 */
+.dots .inner { display: none !important; }
+.response_count {
+  color: #7a7a84 !important;
+  background: #1c1d24 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  padding: 2px 7px !important;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.plurk_cnt:hover .response_count { 
+  color: #ffffff !important; 
+  background: #2a2c38 !important; 
+}
+
+.new .response_count {
+  background: #ffffff !important;
+  color: #08090b !important;
+  font-weight: 800 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.25);
+}
+
+/* 展開回應面板圓角優化 */
+.plurk_box { background: transparent !important; border: 0 !important; }
+.response_box { 
+  background: #0c0d10 !important; 
+  border: 0 !important;
+  border-radius: 0 0 10px 10px !important;
+}
+
+.block_cnt .plurk_box .plurk_cnt {
+  border-radius: 10px 10px 0 0 !important;
+}
+
+.list .plurk_cnt {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-left: 6px !important;
+  border-radius: 8px !important;
+  transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease !important;
+}
+.list .plurk_cnt:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  padding-left: 10px !important;
+  border-radius: 8px !important;
+  transform: none !important;
+}
+.list .highlight_owner .plurk_cnt { 
+  background: rgba(255, 255, 255, 0.04) !important; 
+  border-radius: 8px !important;
+}
+.mini_form, .info_box { 
+  background: #121318 !important; 
+  border: 0 !important;
+  border-radius: 0 0 10px 10px !important;
+}
+
+/* ---------- 9. 底部懸浮膠囊發噗框 ---------- */
+#plurk-dashboard { background: none; border: none; }
+.dash-segment .segment-content { background: none; margin: 0; }
+
+.dash-group-form {
+  position: fixed !important;
+  bottom: 22px !important;
+  left: 50% !important;
+  transform: translate(-50%, 0) !important;
+  width: calc(100vw - 120px) !important;
+  max-width: 880px !important;
+  border-radius: 28px !important;
+  border: 0 !important;
+  background: rgba(16, 18, 24, 0.82) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  padding: 8px 14px !important;
+  box-sizing: border-box !important;
+  animation: dockGlowPulse 6s ease-in-out infinite;
+  transition: background 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  z-index: 900 !important;
+}
+
+.dash-group-form:hover {
+  background: rgba(22, 24, 32, 0.96) !important;
+  transform: translate(-50%, -2px) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.95) !important;
+  z-index: 1100 !important;
+}
+
+.dash-group-form .segment-content { min-height: auto !important; }
+
+.plurkForm {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  justify-content: space-between !important;
+  margin: 0 !important;
+}
+
+.input_holder {
+  order: 1 !important;
+  flex-grow: 1 !important;
+  border-radius: 18px !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  padding: 3px 14px !important;
+  margin-right: 10px !important;
+  transition: background 0.2s ease;
+}
+.input_holder:focus-within {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+
+textarea#input_big,
+textarea#input_big_private,
+textarea#input_permalink,
+input#current_query,
+td.td_cnt textarea,
+textarea#input_small {
+  background: transparent !important;
+  border: 0 !important;
+  color: #ededed !important;
+  font-size: 13px !important;
+  padding: 6px 4px !important;
+  box-shadow: none !important;
+}
+
+/* 發噗按鈕列圖示：低飽和度 + 柔和 Hover 浮動 */
+.icons_holder {
+  order: 2 !important;
+  margin-left: 0 !important;
+  min-width: 170px !important;
+}
+
+.icons_holder,
+.icons_holder a,
+.icons_holder i,
+.icons_holder [class*="pif-"],
+.icons_holder .item {
+  filter: saturate(25%) opacity(0.6) !important;
+  transition: filter 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+              opacity 0.25s ease, 
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.icons_holder a:hover,
+.icons_holder i:hover,
+.icons_holder [class*="pif-"]:hover,
+.icons_holder .item:hover {
+  filter: saturate(65%) opacity(0.95) !important;
+  transform: translateY(-2px) scale(1.08) !important;
+}
+
+.m_qualifier {
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ededed !important;
+  border-radius: 14px !important;
+  padding: 3px 12px !important;
+  transition: background 0.2s ease;
+}
+.m_qualifier:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+.submit_img {
+  order: 3 !important;
+  background: #242630 !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  color: #ededed !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 5px 18px !important;
+  cursor: pointer !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+}
+
+.submit_img:hover {
+  background: #ffffff !important;
+  color: #08090b !important;
+  transform: scale(1.04);
+}
+
+/* ---------- 10. 右上角雙抽屜 (平滑圓角展開) ---------- */
+
+/* 個人資料抽屜 (向下平滑展開) */
+.dash-group-left {
+  position: fixed !important;
+  top: 55px !important;
+  right: 15px !important;
+  color: #e1e1e6 !important;
+  padding: 12px 14px !important;
+  width: 320px !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  max-height: 82px !important;
+  overflow: hidden !important;
+  background: rgba(16, 18, 24, 0.82) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
+  transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-radius 0.25s ease, 
+              background 0.25s ease,
+              transform 0.25s ease !important;
+  z-index: 920 !important;
+}
+
+.dash-group-left:hover {
+  max-height: 85vh !important;
+  border-radius: 16px !important;
+  background: rgba(22, 24, 32, 0.98) !important;
+  transform: translateY(-2px);
+  overflow-y: auto !important;
+}
+
+#dash-profile {
+  position: relative !important;
+  min-height: 56px !important;
+  margin-left: 0 !important;
+}
+
+#profile_pic {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  z-index: 2 !important;
+  transition: transform 0.25s ease;
+}
+#profile_pic:hover {
+  transform: scale(1.06);
+}
+
+#profile_pic img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+div#full_name {
+  font-family: "Times New Roman", Bodoni, Garamond, "Minion Web", "ITC Stone Serif", "MS Georgia", "Bitstream Cyberbit", "Adobe Garamond Pro", serif !important;
+  font-size: 2.2em !important;
+  color: #FFFDF1 !important;
+  text-shadow: rgba(255, 253, 241, 0.6) 0 0 10px !important;
+  margin-left: 70px !important;
+  line-height: 1.1 !important;
+  word-break: break-word !important;
+}
+
+.profile-info {
+  margin-left: 70px !important;
+  color: #7a7a84 !important;
+  font-size: 11px !important;
+}
+
+p#about_me {
+  margin-top: 14px !important;
+  font-size: 0.9em !important;
+  line-height: 2em !important;
+  color: #FFFDF1 !important;
+  text-shadow: rgba(255, 253, 241, 0.4) 0 0 8px !important;
+}
+
+p#about_me a {
+  color: rgba(240, 240, 245, 1) !important;
+  border-bottom: 1px solid rgba(187, 187, 187, 0.2) !important;
+  text-decoration: none !important;
+  transition: border-color 0.2s ease, color 0.2s ease !important;
+}
+p#about_me a:hover {
+  color: rgba(255, 255, 255, 1) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8) !important;
+}
+
+/* 統計與卡馬抽屜 (向左平滑圓角展開) */
+.dash-group-right {
+  position: fixed !important;
+  top: 150px !important;
+  right: 15px !important;
+  color: #e1e1e6 !important;
+  padding: 12px 14px !important;
+  width: 620px !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  max-height: 60px !important;
+  overflow: hidden !important;
+  background: rgba(16, 18, 24, 0.82) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
+  transform: translate(490px, 0) !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+              max-height 0.35s ease, 
+              border-radius 0.25s ease, 
+              background 0.25s ease !important;
+  z-index: 910 !important;
+}
+
+.dash-group-right:hover {
+  transform: translate(0, 0) !important;
+  max-height: 85vh !important;
+  border-radius: 16px !important;
+  background: rgba(22, 24, 32, 0.98) !important;
+  overflow-y: auto !important;
+}
+
+/* 輝光管 (Nixie Tube) 霓虹呼吸動態 */
+.karma_hover { display: flex; margin: 0; left: 0; text-indent: -300px; pointer-events: none; }
+#karma_holder { display: inline-block; position: relative; text-indent: 0; }
+
+#karma {
+  position: relative;
+  display: inline-block;
+  text-align: right;
+  font-family: nixie, sans-serif !important;
+  font-size: 32px !important;
+  width: 3.5em;
+  top: -18px;
+  left: 0;
+  padding: 0.1em;
+  color: #ffffff !important;
+  animation: nixieGlow 4s ease-in-out infinite;
+}
+
+#dash-stats h2 { display: none !important; }
+#dash-stats table td { color: #8e8e98 !important; font-size: 12px !important; border: 0 !important; }
+
+/* 好友與粉絲頭像圓角矩陣 */
+.friend_holder img, .user_link img {
+  border-radius: 8px !important;
+  border: 0 !important;
+  width: 20px !important;
+  height: 20px !important;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.user_link img:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+a.friend_man {
+  background: #20222a !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  color: #b4b4bc !important;
+  font-size: 11px !important;
+  padding: 3px 10px !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+}
+a.friend_man:hover {
+  background: #ffffff !important;
+  color: #08090b !important;
+  transform: scale(1.05);
+}
